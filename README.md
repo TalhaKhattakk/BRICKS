@@ -5,6 +5,7 @@ Welcome to the BRICKS repository! This project is a comprehensive full-stack web
 ## Overview
 
 BRICKS is built using the MERN stack (MongoDB, Express, React, Node.js) and aims to streamline business operations, from tracking inventory and products to managing user authentication and business logic. The platform is designed with a premium aesthetic, featuring smooth animations, responsive design, and state-of-the-art web technologies.
+Live Demo: https://brick-lime.vercel.app/
 
 ## Technology Stack
 
