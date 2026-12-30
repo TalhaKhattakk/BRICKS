@@ -1,44 +1,19 @@
-import Sale from '../models/Sale.js';
+import { saleSchema } from '../utils/schemas.js';
+import { createSaleRecord, updateSaleRecord, deleteSaleRecord } from '../services/fulfilment.js';
 
 export const getSales = async (req, res) => {
-  try {
-    const sales = await Sale.find().sort({ createdAt: -1 });
-    res.json(sales);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  res.json(await req.store.Sale.find());
 };
 
 export const createSale = async (req, res) => {
-  try {
-    const sale = new Sale(req.body);
-    await sale.save();
-    res.status(201).json(sale);
-  } catch (error) {
-    res.status(400).json({ message: error.message });
-  }
+  res.status(201).json(await createSaleRecord(req.store, saleSchema.parse(req.body)));
 };
 
 export const updateSale = async (req, res) => {
-  try {
-    const sale = await Sale.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
-    if (!sale) {
-      return res.status(404).json({ message: 'Sale order not found' });
-    }
-    res.json(sale);
-  } catch (error) {
-    res.status(400).json({ message: error.message });
-  }
+  res.json(await updateSaleRecord(req.store, req.params.id, saleSchema.partial().parse(req.body)));
 };
 
 export const deleteSale = async (req, res) => {
-  try {
-    const sale = await Sale.findByIdAndDelete(req.params.id);
-    if (!sale) {
-      return res.status(404).json({ message: 'Sale order not found' });
-    }
-    res.json({ message: 'Sale order deleted successfully' });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  await deleteSaleRecord(req.store, req.params.id);
+  res.json({ message: 'Sale order deleted successfully' });
 };

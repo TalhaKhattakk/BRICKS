@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
+import { defineModel } from './defineModel.js';
 
-const orderQuoteSchema = new mongoose.Schema({
+const OrderQuote = defineModel('OrderQuote', {
   companyName: {
     type: String,
     required: true
@@ -25,6 +26,15 @@ const orderQuoteSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  // Exact number of bricks. Older records only have the free-text quantity.
+  units: {
+    type: Number,
+    min: 1
+  },
+  // Sale created when the order is accepted
+  saleOrderId: {
+    type: String
+  },
   location: {
     type: String,
   },
@@ -43,14 +53,13 @@ const orderQuoteSchema = new mongoose.Schema({
   },
   totalPrice: {
     type: Number,
-    default: 0
+    default: 0,
+    min: 0
   },
   isRead: {
     type: Boolean,
     default: false
   }
+});
 
-}, { timestamps: true });
-
-const OrderQuote = mongoose.model('OrderQuote', orderQuoteSchema);
 export default OrderQuote;

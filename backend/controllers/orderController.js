@@ -1,84 +1,45 @@
-import OrderQuote from '../models/OrderQuote.js';
+import HttpError from '../utils/httpError.js';
+import { orderSchema, orderUpdateSchema } from '../utils/schemas.js';
+import { updateOrderRecord } from '../services/fulfilment.js';
 
 export const createOrderQuote = async (req, res) => {
-  try {
-    const { companyName, contactPerson, email, phone, product, quantity, location, description, userId } = req.body;
-    
-    const orderQuote = new OrderQuote({
-      companyName, contactPerson, email, phone, product, quantity, location, description, isRead: false,
-      userId: userId || null
-    });
+  const { productId, ...data } = orderSchema.parse(req.body);
+  const product = await req.store.Product.findOne({ productId });
+  if (!product) throw new HttpError(400, 'That product is no longer available');
 
-    await orderQuote.save();
-    res.status(201).json({ message: 'Quote requested successfully' });
-  } catch (error) {
-    res.status(400).json({ message: error.message });
-  }
+  await req.store.OrderQuote.create({
+    ...data,
+    product: product.name,
+    quantity: data.units.toLocaleString('en-US'),
+    // The owner comes from the session, never from the request body
+    userId: req.user?._id ?? null,
+  });
+  res.status(201).json({ message: 'Quote requested successfully' });
 };
 
 export const getMyOrders = async (req, res) => {
-  try {
-    const orders = await OrderQuote.find({ userId: req.user._id }).sort({ createdAt: -1 });
-    res.json(orders);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  res.json(await req.store.OrderQuote.find({ userId: req.user._id }));
 };
 
-
 export const getOrderQuotes = async (req, res) => {
-  try {
-    const quotes = await OrderQuote.find().sort({ createdAt: -1 });
-    res.json(quotes);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  res.json(await req.store.OrderQuote.find());
 };
 
 export const updateOrderStatus = async (req, res) => {
-  try {
-    const { status, totalPrice } = req.body;
-    const updateData = {};
-    if (status) updateData.status = status;
-    if (totalPrice !== undefined) updateData.totalPrice = totalPrice;
-
-    const order = await OrderQuote.findByIdAndUpdate(req.params.id, updateData, { new: true });
-    if (!order) {
-      return res.status(404).json({ message: 'Order quote not found' });
-    }
-    res.json(order);
-  } catch (error) {
-    res.status(400).json({ message: error.message });
-  }
+  res.json(await updateOrderRecord(req.store, req.params.id, orderUpdateSchema.parse(req.body)));
 };
 
-
 export const deleteOrderQuote = async (req, res) => {
-  try {
-    const order = await OrderQuote.findByIdAndDelete(req.params.id);
-    if (!order) {
-      return res.status(404).json({ message: 'Order quote not found' });
-    }
-    res.json({ message: 'Order quote deleted successfully' });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  const order = await req.store.OrderQuote.deleteById(req.params.id);
+  if (!order) throw new HttpError(404, 'Order not found');
+  res.json({ message: 'Order deleted successfully' });
 };
 
 export const getUnreadOrdersCount = async (req, res) => {
-  try {
-    const count = await OrderQuote.countDocuments({ isRead: false });
-    res.json({ count });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  res.json({ count: await req.store.OrderQuote.count({ isRead: false }) });
 };
 
 export const markOrdersAsRead = async (req, res) => {
-  try {
-    await OrderQuote.updateMany({ isRead: false }, { $set: { isRead: true } });
-    res.json({ message: 'Notifications marked as read' });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  await req.store.OrderQuote.updateMany({ isRead: false }, { isRead: true });
+  res.json({ message: 'Notifications marked as read' });
 };
