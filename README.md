@@ -1,88 +1,97 @@
 # BRICKS - Brick Manufacturing Management System
 
-Welcome to the BRICKS repository! This project is a comprehensive full-stack web application designed for a brick manufacturing business. It features a modern, intuitive, and responsive user interface combined with a robust backend architecture.
+A full-stack system for running a brick factory: customers request quotes online, and staff manage orders, production, stock, deliveries, finance and people from one dashboard.
 
-## Overview
+> A portfolio project. The company, people and figures are fictional.
 
-BRICKS is built using the MERN stack (MongoDB, Express, React, Node.js) and aims to streamline business operations, from tracking inventory and products to managing user authentication and business logic. The platform is designed with a premium aesthetic, featuring smooth animations, responsive design, and state-of-the-art web technologies.
-Live Demo: https://brick-lime.vercel.app/
+## Try it without an account
 
-## Technology Stack
+Open the login page and choose **Explore as Admin** or **Explore as Customer**. Each visitor gets a private copy of realistic sample data that can be changed freely and is deleted after two hours, or as soon as they leave the demo.
 
-### Frontend
-- **React.js**: Functional components with hooks for an interactive user interface.
-- **Vite**: Next-generation frontend tooling for fast development and optimized builds.
-- **Tailwind CSS**: Utility-first CSS framework for rapid and responsive UI styling.
-- **Framer Motion**: Production-ready animation library for React.
-- **Recharts**: Composable charting library built on React components.
-- **Lucide React**: Beautiful and consistent icon set.
-- **React Router**: Declarative routing for React applications.
+A good first tour: place an order as the customer, switch to the admin, set a price and mark it *Delivered*. The sale, the income in Finance, the stock level and the customer's order history all update.
 
-### Backend
-- **Node.js**: Asynchronous event-driven JavaScript runtime.
-- **Express.js**: Fast, unopinionated, minimalist web framework for Node.js.
-- **MongoDB & Mongoose**: NoSQL database and elegant mongodb object modeling for Node.js.
-- **JWT (JSON Web Tokens)**: Secure data transmission and user authentication.
-- **Bcrypt.js**: Library to help hash passwords for enhanced security.
-- **Nodemailer**: Module for Node.js to allow easy email sending.
+![Dashboard](docs/dashboard.webp)
 
-## Project Structure
+| Production | Order handling |
+| --- | --- |
+| ![Production log and batch tracker](docs/production.webp) | ![Pricing an order](docs/order-edit.webp) |
 
-The repository is organized into two main directories:
+## What it does
 
-- `/frontend`: Contains the React/Vite frontend application.
-- `/backend`: Contains the Node/Express backend API.
+- **Customers:** product catalog, quote requests, order history with status and price, contact form, account with email verification and password reset.
+- **Admins:** dashboard with live figures, orders, sales, production with a batch tracker, products, transport, workers, suppliers, finance, messages, search across everything, and settings.
+- **Linked records:** accepting an order creates a sale, delivering it records the income, and undoing a delivery reverses it.
+- **Reports:** sales, production, finance and payroll as PDF or CSV.
+- **Works on phones**, including the whole admin area.
 
-## Getting Started
+## Built with
 
-### Prerequisites
+React 19, Vite, Tailwind CSS, Recharts and Framer Motion on the front end. Node.js, Express 5, MongoDB with Mongoose, and Zod on the back end.
 
-- Node.js (v18 or higher)
-- npm or yarn
-- MongoDB instance (local or Atlas)
+```mermaid
+flowchart LR
+  Browser -->|pages and /api, same address| Express
+  Express --> Guards[Headers, rate limits, session]
+  Guards --> Store{Who is asking?}
+  Store -->|real user| Live[(Main database)]
+  Store -->|demo visitor| Demo[(Demo database, one sandbox per visitor)]
+```
 
-### Installation
+Route handlers never touch the database directly. They use a store chosen from the visitor's session. For a demo visitor, every query in that store is limited to their own sandbox, so demo and real data cannot mix.
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/talhak739/BRICKS.git
-   cd BRICKS
-   ```
+## Run it locally
 
-2. **Backend Setup**
-   ```bash
-   cd backend
-   npm install
-   ```
-   Create a `.env` file in the `backend` directory and add your environment variables (e.g., `PORT`, `MONGO_URI`, `JWT_SECRET`).
+You need Node.js 22.12 or newer and MongoDB.
 
-3. **Frontend Setup**
-   ```bash
-   cd ../frontend
-   npm install
-   ```
+```bash
+git clone https://github.com/TalhaKhattakk/BRICKS.git
+cd BRICKS/backend
+npm install
+cp .env.example .env   # then set JWT_SECRET, as explained in the file
+npm run seed           # adds the product catalog
+npm run dev
+```
 
-### Running the Application
+In a second terminal:
 
-1. **Start the Backend Server**
-   ```bash
-   cd backend
-   npm start
-   ```
+```bash
+cd BRICKS/frontend
+npm install
+npm run dev
+```
 
-2. **Start the Frontend Development Server**
-   ```bash
-   cd frontend
-   npm run dev
-   ```
+Open http://localhost:5173. Without email settings, verification and reset links are printed in the backend console. To make a verified account an admin, run `npm run make-admin -- you@example.com` in `backend`.
 
-## Security & Best Practices
+## Tests
 
-- **Environment Variables**: Sensitive data such as API keys and database credentials are kept out of source control using `.env` files.
-- **Authentication**: JWT-based authentication ensures secure access to protected endpoints.
-- **Password Hashing**: User passwords are encrypted using `bcrypt.js` before being stored in the database.
-- **CORS**: Cross-Origin Resource Sharing is configured to prevent unauthorized access to the API.
+```bash
+cd backend && npm test          # API, security and demo isolation, against a real MongoDB
+cd frontend && npm run lint && npm run build
+```
+
+The first run downloads a temporary MongoDB. GitHub Actions runs the same checks, plus a dependency audit, on every pull request.
+
+## Put it online
+
+One server hosts both the pages and the API:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `npm run build` |
+| Start command | `npm start` |
+| Health check | `/api/health` |
+
+Set `NODE_ENV=production`, `JWT_SECRET`, `MONGO_URI`, `CLIENT_URL` (the public address) and `TRUST_PROXY=1`. Add `EMAIL_USER` and `EMAIL_PASS` to send real emails. Everything is described in [backend/.env.example](backend/.env.example).
+
+## Security
+
+- Sessions live in an `HttpOnly`, `SameSite` cookie that page scripts cannot read. Logging out or changing the password ends them on the server.
+- Every admin route checks the role on the server, and customers can only read their own orders.
+- All input is validated, and unknown fields are dropped.
+- Logins, emails, forms and demos are rate limited per visitor, with logins and emails also limited per address.
+- Passwords are hashed with bcrypt. Emailed links are single use, expire, and are stored only as hashes.
+- A strict Content Security Policy, and no third-party scripts, fonts or trackers.
 
 ## License
 
-This project is licensed under the MIT License.
+MIT
