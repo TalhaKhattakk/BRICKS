@@ -2,63 +2,54 @@ import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { CheckCircle } from 'lucide-react';
-import { apiFetch } from '../utils/api';
+import { apiFetch, post } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
+
+const MIN_UNITS = 5000;
 
 export default function OrderOnline() {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
-  const preselectedProduct = searchParams.get('product') || 'red-brick';
-
-  const [formData, setFormData] = useState({
+  const emptyForm = {
     companyName: '',
     contactPerson: user?.name || '',
     email: user?.email || '',
     phone: user?.phone || '',
-    product: preselectedProduct,
-    quantity: '5,000 - 10,000 (Min. Order)',
+    productId: searchParams.get('product') || '',
+    units: MIN_UNITS,
     location: '',
     description: ''
-  });
+  };
 
-  useEffect(() => {
-    if (user) {
-      setFormData(prev => ({
-        ...prev,
-        contactPerson: user.name || prev.contactPerson,
-        email: user.email || prev.email,
-        phone: user.phone || prev.phone
-      }));
-    }
-  }, [user]);
-
+  const [formData, setFormData] = useState(emptyForm);
+  const [products, setProducts] = useState([]);
+  const [loadError, setLoadError] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+
+  useEffect(() => {
+    apiFetch('/products')
+      .then((list) => {
+        setProducts(list);
+        // Keep the product from the link if it exists, otherwise start with the first one
+        setFormData((prev) => ({ ...prev, productId: (list.find((p) => p.productId === prev.productId) || list[0])?.productId || '' }));
+      })
+      .catch((error) => setLoadError(error.message));
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
-      await apiFetch('/orders', {
-        method: 'POST',
-        body: JSON.stringify({
-          ...formData,
-          userId: user?._id
-        })
-      });
+      await post('/orders', formData);
       setSuccess(true);
-      setFormData({
-        companyName: '', contactPerson: user?.name || '', email: user?.email || '', phone: user?.phone || '',
-        product: 'red-brick', quantity: '5,000 - 10,000 (Min. Order)',
-        location: '', description: ''
-      });
+      setFormData({ ...emptyForm, productId: formData.productId });
     } catch (error) {
       alert(error.message);
     } finally {
       setLoading(false);
     }
   };
-
 
   return (
     <div className="bg-gray-50 min-h-screen py-24">
@@ -87,9 +78,9 @@ export default function OrderOnline() {
              <div className="bg-green-50 text-green-700 p-12 rounded-2xl flex flex-col items-center justify-center text-center">
                <CheckCircle className="w-20 h-20 mb-6 text-green-500" />
                <h3 className="text-3xl font-bold mb-4">Quote Request Submitted!</h3>
-               <p className="text-lg mb-8 max-w-md">Thank you for considering us for your project. Our sales team will review your requirements and email you a personalized quote shortly.</p>
-               <div className="flex gap-4">
-                 <Link to="/products" className="bg-white border border-green-200 text-green-700 px-6 py-3 rounded-xl font-bold hover:bg-green-100 transition-colors">Browse Products</Link>
+               <p className="text-lg mb-8 max-w-md">Thank you for considering us for your project. {user ? 'You can follow its status and price in your profile.' : 'Our sales team will review your requirements and contact you with a quote.'}</p>
+               <div className="flex flex-wrap justify-center gap-4">
+                 <Link to={user ? '/profile' : '/products'} className="bg-white border border-green-200 text-green-700 px-6 py-3 rounded-xl font-bold hover:bg-green-100 transition-colors">{user ? 'Track My Orders' : 'Browse Products'}</Link>
                  <button onClick={() => setSuccess(false)} className="bg-green-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-green-700 transition-colors">Submit Another Request</button>
                </div>
              </div>
@@ -125,23 +116,20 @@ export default function OrderOnline() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <label className="block text-xs font-bold text-gray-400 tracking-wider uppercase mb-2">Primary Product *</label>
-                    <select 
-                      value={formData.product} onChange={e => setFormData({...formData, product: e.target.value})}
+                    <select
+                      required
+                      value={formData.productId} onChange={e => setFormData({...formData, productId: e.target.value})}
                       className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-1 focus:ring-terracotta-500 outline-none transition-all text-brown-900 font-medium"
                     >
-                      <option value="red-brick">Premium Red Brick</option>
-                      <option value="clay-brick">Natural Clay Bricks</option>
-                      <option value="fire-brick">Industrial Fire Bricks</option>
+                      {products.length === 0 && <option value="">{loadError ? 'Products unavailable' : 'Loading products...'}</option>}
+                      {products.map((product) => <option key={product.productId} value={product.productId}>{product.name} ({product.price})</option>)}
                     </select>
+                    {loadError && <p role="alert" className="mt-2 text-sm text-red-600">{loadError}</p>}
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-gray-400 tracking-wider uppercase mb-2">Estimated Quantity (Units) *</label>
-                    <select value={formData.quantity} onChange={e => setFormData({...formData, quantity: e.target.value})} className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-1 focus:ring-terracotta-500 outline-none transition-all text-brown-900 font-medium">
-                      <option>5,000 - 10,000 (Min. Order)</option>
-                      <option>10,000 - 50,000</option>
-                      <option>50,000 - 100,000</option>
-                      <option>100,000+</option>
-                    </select>
+                    <label className="block text-xs font-bold text-gray-400 tracking-wider uppercase mb-2">Quantity (Bricks) *</label>
+                    <input required type="number" min={MIN_UNITS} step="1" value={formData.units} onChange={e => setFormData({...formData, units: e.target.value})} className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-1 focus:ring-terracotta-500 outline-none transition-all text-brown-900 font-medium" />
+                    <p className="mt-1 text-xs text-gray-500">Minimum order 5,000 bricks</p>
                   </div>
                   <div className="md:col-span-2">
                     <label className="block text-xs font-bold text-gray-400 tracking-wider uppercase mb-2">Delivery Location (City/State)</label>

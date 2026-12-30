@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
 import { DollarSign, TrendingUp, TrendingDown, RefreshCcw, Edit, Trash2, X, Plus } from 'lucide-react';
 import { apiFetch } from '../../utils/api';
+import usePagination from '../../hooks/usePagination';
+import useNewEntry from '../../hooks/useNewEntry';
+import Pagination from '../../components/Pagination';
+import { formatCurrency } from '../../utils/format';
 
 export default function AdminFinance() {
   const [finances, setFinances] = useState([]);
@@ -84,13 +88,21 @@ export default function AdminFinance() {
     }
   };
 
+  const paging = usePagination(finances);
   const totalIncome = finances.filter(f => f.type === 'Income').reduce((sum, f) => sum + f.amount, 0);
   const totalExpenses = finances.filter(f => f.type === 'Expense').reduce((sum, f) => sum + f.amount, 0);
   const netBalance = totalIncome - totalExpenses;
 
-  const formatCurrency = (val) => {
-    return '₨ ' + val.toLocaleString();
+  const openNew = () => {
+    setEditingId(null);
+    setFormData({
+    transactionId: '', date: new Date().toISOString().split('T')[0],
+    description: '', type: 'Income', amount: ''
+    });
+    setShowModal(true);
   };
+  useNewEntry(openNew);
+
   return (
     <div className="max-w-6xl mx-auto space-y-8">
       
@@ -100,14 +112,7 @@ export default function AdminFinance() {
           <h2 className="text-2xl font-bold text-brown-900 mb-1">Financial Overview</h2>
           <p className="text-gray-500 text-sm">Track income, expenses, and pending dues in PKR.</p>
         </div>
-        <button onClick={() => {
-          setEditingId(null);
-          setFormData({
-            transactionId: '', date: new Date().toISOString().split('T')[0],
-            description: '', type: 'Income', amount: ''
-          });
-          setShowModal(true);
-        }} className="flex items-center gap-2 bg-terracotta-600 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-terracotta-700 transition-colors shadow-sm">
+        <button onClick={openNew} className="whitespace-nowrap flex items-center gap-2 bg-terracotta-600 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-terracotta-700 transition-colors shadow-sm">
           <Plus className="w-4 h-4" /> Record Transaction
         </button>
       </div>
@@ -118,7 +123,7 @@ export default function AdminFinance() {
              <DollarSign className="w-6 h-6" />
           </div>
           <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Net Balance</p>
-          <h3 className="text-3xl font-bold text-brown-900">{formatCurrency(netBalance)}</h3>
+          <h3 className="text-xl xl:text-3xl font-bold text-brown-900 whitespace-nowrap">{formatCurrency(netBalance)}</h3>
         </div>
 
         <div className="bg-white p-6 rounded-2xl border border-green-100 shadow-sm flex flex-col justify-center items-center text-center">
@@ -126,7 +131,7 @@ export default function AdminFinance() {
              <TrendingUp className="w-6 h-6" />
           </div>
           <p className="text-xs font-bold text-green-600 uppercase tracking-widest mb-1">Total Income</p>
-          <h3 className="text-3xl font-bold text-brown-900">{formatCurrency(totalIncome)}</h3>
+          <h3 className="text-xl xl:text-3xl font-bold text-brown-900 whitespace-nowrap">{formatCurrency(totalIncome)}</h3>
         </div>
 
         <div className="bg-white p-6 rounded-2xl border border-red-100 shadow-sm flex flex-col justify-center items-center text-center">
@@ -134,7 +139,7 @@ export default function AdminFinance() {
              <TrendingDown className="w-6 h-6" />
           </div>
           <p className="text-xs font-bold text-red-600 uppercase tracking-widest mb-1">Total Expenses</p>
-          <h3 className="text-3xl font-bold text-brown-900">{formatCurrency(totalExpenses)}</h3>
+          <h3 className="text-xl xl:text-3xl font-bold text-brown-900 whitespace-nowrap">{formatCurrency(totalExpenses)}</h3>
         </div>
       </div>
 
@@ -161,7 +166,7 @@ export default function AdminFinance() {
               ) : finances.length === 0 ? (
                 <tr><td colSpan="5" className="px-6 py-4 text-center text-gray-500">No transactions found.</td></tr>
               ) : (
-                finances.map((txn) => (
+                paging.visible.map((txn) => (
                   <tr key={txn._id} className="hover:bg-gray-50/50 transition-colors">
                     <td className="px-6 py-5 text-gray-500 font-medium">{txn.date}</td>
                     <td className="px-6 py-5">
@@ -179,10 +184,10 @@ export default function AdminFinance() {
                       {txn.type === 'Income' ? '+' : '-'} {formatCurrency(txn.amount)}
                     </td>
                     <td className="px-6 py-5 text-right flex justify-end gap-3">
-                       <button onClick={(e) => handleEditClick(txn, e)} className="text-blue-500 hover:text-blue-700">
+                       <button aria-label="Edit" onClick={(e) => handleEditClick(txn, e)} className="text-blue-500 hover:text-blue-700">
                           <Edit className="w-4 h-4" />
                        </button>
-                       <button onClick={(e) => handleDelete(txn._id, e)} className="text-red-500 hover:text-red-700">
+                       <button aria-label="Delete" onClick={(e) => handleDelete(txn._id, e)} className="text-red-500 hover:text-red-700">
                           <Trash2 className="w-4 h-4" />
                        </button>
                     </td>
@@ -192,15 +197,16 @@ export default function AdminFinance() {
             </tbody>
           </table>
         </div>
+        <Pagination {...paging} />
       </div>
 
       {/* Add/Edit Transaction Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 max-h-full overflow-y-auto">
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-xl font-bold text-brown-900">{editingId ? 'Edit Transaction' : 'Record Transaction'}</h3>
-              <button onClick={() => setShowModal(false)} className="text-gray-400 hover:text-gray-600">
+              <button aria-label="Close" onClick={() => setShowModal(false)} className="text-gray-400 hover:text-gray-600">
                 <X className="w-5 h-5" />
               </button>
             </div>

@@ -63,7 +63,7 @@ export default function AboutUs() {
             >
               <div className="aspect-[4/5] rounded-[2.5rem] overflow-hidden shadow-2xl">
                 <img 
-                  src="/images/hero_factory.png" 
+                  src="/images/hero_factory.webp" 
                   alt="Modern Brick manufacturing facility interior" 
                   className="w-full h-full object-cover"
                 />

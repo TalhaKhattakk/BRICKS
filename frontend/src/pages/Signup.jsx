@@ -1,106 +1,49 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import AuthCard from '../components/AuthCard';
+import { authInput, authButton } from '../utils/authStyles';
+import { post } from '../utils/api';
 
-const Signup = () => {
+export default function Signup() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [status, setStatus] = useState({ type: '', message: '' });
+  const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setStatus({ type: '', message: '' });
-
+    setStatus(null);
     try {
-      const response = await fetch('http://localhost:5000/api/auth/signup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setStatus({ type: 'success', message: data.message });
-        setEmail('');
-        setPassword('');
-      } else {
-        setStatus({ type: 'error', message: data.message });
-      }
+      const { message } = await post('/auth/signup', { email, password });
+      setStatus({ type: 'success', message });
+      setEmail('');
+      setPassword('');
     } catch (error) {
-      console.error('Signup error:', error);
-      setStatus({ type: 'error', message: 'An unexpected error occurred. Please try again.' });
+      setStatus({ type: 'error', message: error.message });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-          Create your account
-        </h2>
-        <p className="mt-2 text-center text-sm text-gray-600">
-          Or{' '}
-          <Link to="/login" className="font-medium text-blue-600 hover:text-blue-500">
-            sign in to your existing account
-          </Link>
-        </p>
-      </div>
-
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
-          
-          {status.message && (
-            <div className={`mb-4 p-4 rounded-md text-sm ${status.type === 'success' ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}`}>
-              {status.message}
-            </div>
-          )}
-
-          <form className="space-y-6" onSubmit={handleSubmit}>
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Email address</label>
-              <div className="mt-1">
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Password</label>
-              <div className="mt-1">
-                <input
-                  type="password"
-                  required
-                  autoComplete="new-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                />
-              </div>
-            </div>
-
-            <div>
-              <button
-                type="submit"
-                disabled={loading}
-                className={`w-full flex justify-center py-2 px-4 shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${loading ? 'opacity-75 cursor-not-allowed' : ''}`}
-              >
-                {loading ? 'Creating account...' : 'Sign up'}
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
+    <AuthCard
+      title="Create your account"
+      subtitle={<>Already registered? <Link to="/login" className="font-medium text-terracotta-600 hover:text-terracotta-700">Sign in</Link></>}
+      status={status}
+    >
+      <form className="space-y-6" onSubmit={handleSubmit}>
+        <label className="block text-sm font-medium text-gray-700">
+          Email address
+          <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={authInput} />
+        </label>
+        <label className="block text-sm font-medium text-gray-700">
+          Password
+          <input type="password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className={authInput} />
+          <span className="mt-1 block text-xs font-normal text-gray-400">At least 8 characters</span>
+        </label>
+        <button type="submit" disabled={loading} className={authButton}>{loading ? 'Creating account...' : 'Sign up'}</button>
+      </form>
+    </AuthCard>
   );
-};
-
-export default Signup;
+}

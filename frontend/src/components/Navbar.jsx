@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Landmark } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
+import Logo from './Logo';
 import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
@@ -12,6 +13,7 @@ export default function Navbar() {
     { name: 'Home', path: '/' },
     { name: 'About', path: '/about' },
     { name: 'Products', path: '/products' },
+    { name: "How It's Made", path: '/how-it-works' },
     { name: 'Contact', path: '/contact' },
   ];
 
@@ -22,7 +24,7 @@ export default function Navbar() {
           
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2">
-            <Landmark className="h-6 w-6 text-terracotta-500" />
+            <Logo />
             <span className="text-xl font-bold tracking-tight text-brown-900">
               BRICKS
             </span>
@@ -47,6 +49,11 @@ export default function Navbar() {
           <div className="hidden md:flex items-center gap-4 text-[13px] font-bold">
             {user ? (
               <>
+                {user.role === 'admin' && (
+                  <Link to="/admin/dashboard" className="text-gray-500 hover:text-brown-900 transition-colors">
+                    Admin Panel
+                  </Link>
+                )}
                 <Link 
                   to="/profile"
                   className="text-gray-500 hover:text-brown-900 transition-colors"
@@ -65,7 +72,7 @@ export default function Navbar() {
                 to="/login"
                 className="bg-terracotta-600 hover:bg-terracotta-700 text-white px-5 py-2.5 transition-colors rounded-sm"
               >
-                Customer Login
+                Login / Demo
               </Link>
             )}
           </div>
@@ -73,6 +80,7 @@ export default function Navbar() {
 
           <button 
             className="md:hidden text-brown-900"
+            aria-label={isOpen ? 'Close menu' : 'Open menu'}
             onClick={() => setIsOpen(!isOpen)}
           >
             {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -95,6 +103,11 @@ export default function Navbar() {
             ))}
             {user ? (
               <>
+                {user.role === 'admin' && (
+                  <Link to="/admin/dashboard" onClick={() => setIsOpen(false)} className="text-sm font-semibold text-brown-900 py-2">
+                    Admin Panel
+                  </Link>
+                )}
                 <Link 
                   to="/profile"
                   onClick={() => setIsOpen(false)}
@@ -115,7 +128,7 @@ export default function Navbar() {
                 onClick={() => setIsOpen(false)}
                 className="bg-terracotta-600 text-white text-center py-3 rounded-sm text-sm font-bold mt-2"
               >
-                Customer Login
+                Login / Demo
               </Link>
             )}
 

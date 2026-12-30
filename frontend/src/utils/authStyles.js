@@ -1,0 +1,2 @@
+export const authInput = 'mt-2 block w-full px-4 py-3 rounded-md border border-gray-200 focus:ring-1 focus:ring-terracotta-500 focus:border-terracotta-500 outline-none transition-all sm:text-sm';
+export const authButton = 'w-full flex justify-center py-3 px-4 rounded-sm shadow-sm text-sm font-bold text-white bg-terracotta-600 hover:bg-terracotta-700 transition-colors disabled:opacity-75 disabled:cursor-not-allowed';

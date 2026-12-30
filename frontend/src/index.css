@@ -1,7 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/outfit";
 @import "tailwindcss";
 
 @theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Outfit Variable', 'Inter Variable', ui-sans-serif, sans-serif;
+  --color-terracotta-50: #fdf3ee;
+  --color-terracotta-100: #fae2d6;
+  --color-terracotta-200: #f3c1aa;
   --color-terracotta-500: #e25822; /* Vibrant rust orange */
   --color-terracotta-600: #c14618; /* Darker rust */
   --color-terracotta-700: #9e360f;
@@ -20,7 +26,7 @@
   }
   
   h1, h2, h3, h4, h5, h6 {
-    @apply tracking-tight font-medium;
+    @apply font-heading tracking-tight font-medium;
   }
 
   /* Custom scrollbar for a cleaner UI */

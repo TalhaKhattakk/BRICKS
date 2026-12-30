@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import * as Icons from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { apiFetch } from '../utils/api';
+import { iconFor } from '../utils/productIcons';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -22,14 +23,15 @@ const staggerContainer = {
 export default function Products() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         const data = await apiFetch('/products');
         setProducts(data);
-      } catch (error) {
-        console.error('Failed to fetch products:', error);
+      } catch (failure) {
+        setError(failure.message);
       } finally {
         setLoading(false);
       }
@@ -43,7 +45,7 @@ export default function Products() {
       {/* Page Header */}
       <section className="bg-brown-900 py-20 px-6 relative overflow-hidden">
         <div className="absolute inset-0 opacity-10 mix-blend-overlay">
-          <img src="https://images.unsplash.com/photo-1518640035070-52ea2b08fa11?q=80&w=1600&auto=format&fit=crop" className="w-full h-full object-cover" alt="" />
+          <img src="/images/hero_facade.webp" className="w-full h-full object-cover" alt="" />
         </div>
         <div className="max-w-7xl mx-auto text-center relative z-10">
           <motion.h1 
@@ -73,7 +75,7 @@ export default function Products() {
            </div>
         ) : products.length === 0 ? (
            <div className="bg-white p-12 rounded-[2rem] text-center text-gray-500 shadow-xl border border-gray-100">
-              No products found in catalog.
+              {error || 'No products found in catalog.'}
            </div>
         ) : (
           <motion.div 
@@ -83,7 +85,7 @@ export default function Products() {
             className="space-y-12 shrink-0"
           >
             {products.map((item, idx) => {
-              const Icon = Icons[item.iconName] || Icons.Box;
+              const Icon = iconFor(item.iconName);
               const isEven = idx % 2 === 0;
 
               return (
@@ -95,9 +97,9 @@ export default function Products() {
                   {/* Image Side */}
                   <div className="w-full md:w-1/2 relative min-h-[300px] md:min-h-full overflow-hidden group bg-gray-100">
                     <img 
-                      src={item.image && (item.image.startsWith('http') || item.image.startsWith('/')) ? item.image : `http://localhost:5000/${item.image}`} 
+                      src={item.image}
                       alt={item.name} 
-                      onError={(e) => { e.target.src = 'https://placehold.co/600x400?text=No+Image' }}
+                      onError={(e) => { e.target.style.visibility = 'hidden' }}
                       className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
                     />
                     {item.tag && (
@@ -143,7 +145,7 @@ export default function Products() {
                         className="inline-flex items-center gap-2 bg-terracotta-600 hover:bg-terracotta-700 text-white px-8 py-4 rounded-sm font-bold transition-transform hover:scale-105 active:scale-95 text-[15px] shadow-lg shadow-terracotta-600/20"
                       >
                         Request Bulk Quote
-                        <Icons.ArrowRight className="w-4 h-4" />
+                        <ArrowRight className="w-4 h-4" />
                       </Link>
                     </div>
                   </div>

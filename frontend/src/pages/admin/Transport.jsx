@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Truck, Edit, Trash2, X, Plus, User, Info } from 'lucide-react';
 import { apiFetch } from '../../utils/api';
+import usePagination from '../../hooks/usePagination';
+import useNewEntry from '../../hooks/useNewEntry';
+import Pagination from '../../components/Pagination';
 
 export default function AdminTransport() {
   const [transports, setTransports] = useState([]);
@@ -88,19 +91,24 @@ export default function AdminTransport() {
     }
   };
 
+  const paging = usePagination(transports);
+
+  const openNew = () => {
+    setEditingId(null);
+    setFormData({ truckId: '', driverName: '', status: 'Available', assignedOrder: 'None', deliveryStatus: 'Idle' });
+    setShowModal(true);
+  };
+  useNewEntry(openNew);
+
   return (
     <div className="max-w-6xl mx-auto space-y-8">
       
-      <div className="flex justify-between items-center border-b border-gray-100 pb-6">
+      <div className="flex flex-wrap gap-4 justify-between items-center border-b border-gray-100 pb-6">
         <div>
            <h2 className="text-2xl font-bold text-brown-900 mb-1">Transport Management</h2>
            <p className="text-gray-500 text-sm">Monitor fleet status, drivers, and active deliveries.</p>
         </div>
-        <button onClick={() => {
-            setEditingId(null);
-            setFormData({ truckId: '', driverName: '', status: 'Available', assignedOrder: 'None', deliveryStatus: 'Idle' });
-            setShowModal(true);
-        }} className="flex items-center gap-2 bg-terracotta-600 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-terracotta-700 transition-colors shadow-sm">
+        <button onClick={openNew} className="flex items-center gap-2 bg-terracotta-600 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-terracotta-700 transition-colors shadow-sm">
           <Plus className="w-4 h-4" /> Add Vehicle
         </button>
       </div>
@@ -124,7 +132,7 @@ export default function AdminTransport() {
               ) : transports.length === 0 ? (
                 <tr><td colSpan="6" className="px-6 py-4 text-center text-gray-500">No vehicles registered.</td></tr>
               ) : (
-                transports.map((item) => (
+                paging.visible.map((item) => (
                   <tr key={item._id} className="hover:bg-gray-50/50 transition-colors cursor-pointer">
                     <td className="px-6 py-5 font-bold text-terracotta-600 flex items-center gap-3">
                       <Truck className="w-4 h-4" />
@@ -149,10 +157,10 @@ export default function AdminTransport() {
                     </td>
                     <td className="px-6 py-5 text-gray-500 italic">{item.deliveryStatus}</td>
                     <td className="px-6 py-5 text-right flex justify-end gap-3">
-                       <button onClick={(e) => handleEditClick(item, e)} className="text-blue-500 hover:text-blue-700 p-1">
+                       <button aria-label="Edit" onClick={(e) => handleEditClick(item, e)} className="text-blue-500 hover:text-blue-700 p-1">
                           <Edit className="w-4 h-4" />
                        </button>
-                       <button onClick={(e) => handleDelete(item._id, e)} className="text-red-500 hover:text-red-700 p-1">
+                       <button aria-label="Delete" onClick={(e) => handleDelete(item._id, e)} className="text-red-500 hover:text-red-700 p-1">
                           <Trash2 className="w-4 h-4" />
                        </button>
                     </td>
@@ -162,15 +170,16 @@ export default function AdminTransport() {
             </tbody>
           </table>
         </div>
+        <Pagination {...paging} />
       </div>
 
       {/* Add/Edit Transport Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 max-h-full overflow-y-auto">
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-xl font-bold text-brown-900">{editingId ? 'Edit Vehicle Info' : 'Add New Vehicle'}</h3>
-              <button onClick={() => setShowModal(false)} className="text-gray-400 hover:text-gray-600">
+              <button aria-label="Close" onClick={() => setShowModal(false)} className="text-gray-400 hover:text-gray-600">
                 <X className="w-5 h-5" />
               </button>
             </div>

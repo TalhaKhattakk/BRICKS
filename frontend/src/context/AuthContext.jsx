@@ -1,84 +1,55 @@
-import { createContext, useState, useEffect, useContext } from 'react';
+import { createContext, useState, useEffect, useContext, useCallback } from 'react';
+import { apiFetch, post, SESSION_ENDED } from '../utils/api';
 
 const AuthContext = createContext();
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext);
 
+const SIGNED_OUT = { user: null, demoExpiresAt: null };
+
+// The login itself lives in a cookie that scripts can't read, so the server is asked who is signed in.
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('bricks_token'));
+  const [session, setSession] = useState(SIGNED_OUT);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const savedToken = localStorage.getItem('bricks_token');
-    const savedUser = localStorage.getItem('bricks_user');
-    
-    if (savedToken && savedUser) {
-      setToken(savedToken);
-      try {
-        setUser(JSON.parse(savedUser));
-      } catch (e) {
-        localStorage.removeItem('bricks_user');
-      }
-    }
-    setLoading(false);
+    apiFetch('/auth/session')
+      .then(setSession)
+      .catch(() => {}) // public pages still work when the server is unreachable
+      .finally(() => setLoading(false));
+
+    const signOut = () => setSession(SIGNED_OUT);
+    window.addEventListener(SESSION_ENDED, signOut);
+    return () => window.removeEventListener(SESSION_ENDED, signOut);
   }, []);
 
-  const login = async (email, password) => {
+  const login = useCallback(async (email, password, remember) => {
+    const { user } = await post('/auth/login', { email, password, remember });
+    setSession({ user, demoExpiresAt: null });
+    return user;
+  }, []);
+
+  const startDemo = useCallback(async (role) => {
+    const demo = await post('/auth/demo', { role });
+    setSession(demo);
+    return demo.user;
+  }, []);
+
+  const logout = useCallback(async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setToken(data.token);
-        setUser(data);
-        localStorage.setItem('bricks_token', data.token);
-        localStorage.setItem('bricks_user', JSON.stringify(data));
-        return { success: true, role: data.role };
-      } else {
-        return { success: false, message: data.message };
-      }
+      await post('/auth/logout');
+      setSession(SIGNED_OUT);
     } catch (error) {
-      console.error('Login error:', error);
-      return { success: false, message: 'An unexpected error occurred.' };
+      alert(error.message);
     }
-  };
+  }, []);
 
-  const logout = () => {
-    setToken(null);
-    setUser(null);
-    localStorage.removeItem('bricks_token');
-    localStorage.removeItem('bricks_user');
-  };
-
-  const updateUserInfo = (userData) => {
-    setUser(userData);
-    localStorage.setItem('bricks_user', JSON.stringify(userData));
-    if (userData.token) {
-        setToken(userData.token);
-        localStorage.setItem('bricks_token', userData.token);
-    }
-  };
-
-  const value = {
-    user,
-    token,
-    loading,
-    login,
-    logout,
-    updateUserInfo,
-  };
-
+  const updateUserInfo = useCallback((user) => setSession((current) => ({ ...current, user })), []);
 
   return (
-    <AuthContext.Provider value={value}>
-      {!loading && children}
+    <AuthContext.Provider value={{ ...session, loading, login, startDemo, logout, updateUserInfo }}>
+      {children}
     </AuthContext.Provider>
   );
 };

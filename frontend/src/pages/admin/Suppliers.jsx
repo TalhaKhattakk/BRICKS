@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Truck, Plus, Package, X, Star, Edit, Trash2 } from 'lucide-react';
 import { apiFetch } from '../../utils/api';
+import usePagination from '../../hooks/usePagination';
+import useNewEntry from '../../hooks/useNewEntry';
+import Pagination from '../../components/Pagination';
 
 export default function AdminSuppliers() {
   const [suppliers, setSuppliers] = useState([]);
@@ -56,13 +59,11 @@ export default function AdminSuppliers() {
           method: 'PUT',
           body: JSON.stringify(formData)
         });
-        alert('Supplier successfully updated!');
       } else {
         await apiFetch('/suppliers', {
           method: 'POST',
           body: JSON.stringify(formData)
         });
-        alert('Supplier successfully added!');
       }
       setShowModal(false);
       setEditingId(null);
@@ -117,6 +118,20 @@ export default function AdminSuppliers() {
     }
   };
 
+  const paging = usePagination(suppliers);
+
+  const openNew = () => {
+    setEditingId(null); 
+    setFormData({
+    vendorName: '', supplierId: '', companyName: '', contactPerson: '',
+    email: '', phone: '', address: '', primaryCategory: 'River Sand',
+    supplyType: 'Raw Material', qualityRating: 5, status: 'Active',
+    lastDeliveryDate: '', deliveryFrequency: 'Weekly', notes: ''
+    });
+    setShowModal(true); 
+  };
+  useNewEntry(openNew);
+
   return (
     <div className="max-w-6xl mx-auto space-y-8 relative">
       
@@ -126,17 +141,8 @@ export default function AdminSuppliers() {
           <h2 className="text-2xl font-bold text-brown-900 mb-1">Supplier Network</h2>
           <p className="text-gray-500 text-sm">Manage raw material vendors and transport partners.</p>
         </div>
-        <button 
-          onClick={() => { 
-            setEditingId(null); 
-            setFormData({
-              vendorName: '', supplierId: '', companyName: '', contactPerson: '',
-              email: '', phone: '', address: '', primaryCategory: 'River Sand',
-              supplyType: 'Raw Material', qualityRating: 5, status: 'Active',
-              lastDeliveryDate: '', deliveryFrequency: 'Weekly', notes: ''
-            });
-            setShowModal(true); 
-          }}
+        <button
+          onClick={openNew}
           className="flex items-center gap-2 bg-terracotta-600 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-terracotta-700 transition-colors shadow-sm shadow-terracotta-600/20"
         >
           <Plus className="w-4 h-4" /> Add Supplier
@@ -190,7 +196,7 @@ export default function AdminSuppliers() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
-                  {suppliers.map((sup) => (
+                  {paging.visible.map((sup) => (
                     <tr key={sup._id} className="hover:bg-gray-50/30 transition-colors">
                       <td className="px-6 py-5">
                         <div className="font-bold text-brown-900">{sup.vendorName}</div>
@@ -217,10 +223,10 @@ export default function AdminSuppliers() {
                       </td>
                       <td className="px-6 py-5 text-right">
                          <div className="flex justify-end gap-3">
-                           <button onClick={(e) => handleEditClick(sup, e)} className="text-blue-500 hover:text-blue-700">
+                           <button aria-label="Edit" onClick={(e) => handleEditClick(sup, e)} className="text-blue-500 hover:text-blue-700">
                               <Edit className="w-4 h-4" />
                            </button>
-                           <button onClick={(e) => handleDeleteSupplier(sup._id, e)} className="text-red-500 hover:text-red-700">
+                           <button aria-label="Delete" onClick={(e) => handleDeleteSupplier(sup._id, e)} className="text-red-500 hover:text-red-700">
                               <Trash2 className="w-4 h-4" />
                            </button>
                          </div>
@@ -231,6 +237,7 @@ export default function AdminSuppliers() {
               </table>
             )}
           </div>
+          <Pagination {...paging} />
         </div>
 
       </div>
@@ -246,7 +253,7 @@ export default function AdminSuppliers() {
                 <h3 className="text-2xl font-bold text-brown-900">{editingId ? 'Edit Supplier' : 'Add New Supplier'}</h3>
                 <p className="text-gray-500 text-sm mt-1">Enter complete vendor and business details.</p>
               </div>
-              <button onClick={() => setShowModal(false)} className="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-2 rounded-full transition-colors">
+              <button aria-label="Close" onClick={() => setShowModal(false)} className="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-2 rounded-full transition-colors">
                 <X className="w-6 h-6" />
               </button>
             </div>

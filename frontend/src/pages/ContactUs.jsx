@@ -72,9 +72,9 @@ export default function ContactUs() {
               <div>
                 <h3 className="text-lg font-bold text-brown-900 mb-2">Corporate Office & Main Plant</h3>
                 <p className="text-gray-500 leading-relaxed text-sm">
-                  145 Industrial Parkway<br />
-                  Sector 7, Bricktown, BT 84902<br />
-                  United States
+                  145 Industrial Estate<br />
+                  Lahore, Punjab<br />
+                  Pakistan
                 </p>
               </div>
             </motion.div>
@@ -96,8 +96,8 @@ export default function ContactUs() {
               </div>
               <div>
                 <h3 className="text-lg font-bold text-brown-900 mb-2">Email Directory</h3>
-                <p className="text-gray-500 leading-relaxed text-sm mb-1">General Inquiries: <strong>info@bricks.com</strong></p>
-                <p className="text-gray-500 leading-relaxed text-sm">Sales Team: <strong>sales@bricks.com</strong></p>
+                <p className="text-gray-500 leading-relaxed text-sm mb-1">General Inquiries: <strong>info@bricks.example</strong></p>
+                <p className="text-gray-500 leading-relaxed text-sm">Sales Team: <strong>sales@bricks.example</strong></p>
               </div>
             </motion.div>
           </motion.div>

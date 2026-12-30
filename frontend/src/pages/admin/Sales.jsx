@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
 import { ShoppingCart, Edit, Trash2, X } from 'lucide-react';
 import { apiFetch } from '../../utils/api';
+import usePagination from '../../hooks/usePagination';
+import useNewEntry from '../../hooks/useNewEntry';
+import Pagination from '../../components/Pagination';
+import { formatCurrency, formatNumber } from '../../utils/format';
 
 export default function AdminSales() {
   const [sales, setSales] = useState([]);
@@ -89,23 +93,25 @@ export default function AdminSales() {
     }
   };
 
-  const formatCurrency = (val) => {
-    return '₨ ' + val.toLocaleString();
+  const paging = usePagination(sales);
+
+  const openNew = () => {
+    setEditingId(null);
+    setFormData({ orderId: '', customer: '', qty: '', amount: '', status: 'Pending' });
+    setShowModal(true);
   };
+  useNewEntry(openNew);
+
   return (
     <div className="max-w-6xl mx-auto space-y-8">
       
-      <div className="flex justify-between items-center border-b border-gray-100 pb-6">
+      <div className="flex flex-wrap gap-4 justify-between items-center border-b border-gray-100 pb-6">
         <div>
-           <h2 className="text-2xl font-bold text-brown-900 mb-1">Sales & Orders</h2>
-           <p className="text-gray-500 text-sm">Manage bulk orders, clients, and dispatch statuses.</p>
+           <h2 className="text-2xl font-bold text-brown-900 mb-1">Sales</h2>
+           <p className="text-gray-500 text-sm">Bulk orders and dispatch. Marking a sale as delivered records its income in Finance.</p>
         </div>
-        <button onClick={() => {
-            setEditingId(null);
-            setFormData({ orderId: '', customer: '', qty: '', amount: '', status: 'Pending' });
-            setShowModal(true);
-        }} className="flex items-center gap-2 bg-terracotta-600 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-terracotta-700 transition-colors shadow-sm">
-          <ShoppingCart className="w-4 h-4" /> New Order
+        <button onClick={openNew} className="flex items-center gap-2 bg-terracotta-600 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-terracotta-700 transition-colors shadow-sm">
+          <ShoppingCart className="w-4 h-4" /> New Sale
         </button>
       </div>
 
@@ -128,11 +134,11 @@ export default function AdminSales() {
               ) : sales.length === 0 ? (
                 <tr><td colSpan="6" className="px-6 py-4 text-center text-gray-500">No orders found.</td></tr>
               ) : (
-                sales.map((sale) => (
+                paging.visible.map((sale) => (
                   <tr key={sale._id} className="hover:bg-gray-50/50 transition-colors cursor-pointer">
                     <td className="px-6 py-5 font-bold text-terracotta-600">{sale.orderId}</td>
                     <td className="px-6 py-5 font-bold text-brown-900">{sale.customer}</td>
-                    <td className="px-6 py-5 text-center text-gray-600 font-semibold">{sale.qty.toLocaleString()}</td>
+                    <td className="px-6 py-5 text-center text-gray-600 font-semibold">{formatNumber(sale.qty)}</td>
                     <td className="px-6 py-5 text-right font-bold text-brown-900">{formatCurrency(sale.amount)}</td>
                     <td className="px-6 py-5 text-center">
                       <span className={`inline-block px-2.5 py-1 rounded text-[10px] font-black tracking-widest uppercase ${getStatusColor(sale.status)}`}>
@@ -140,10 +146,10 @@ export default function AdminSales() {
                       </span>
                     </td>
                     <td className="px-6 py-5 text-right flex justify-end gap-3">
-                       <button onClick={(e) => handleEditClick(sale, e)} className="text-blue-500 hover:text-blue-700">
+                       <button aria-label="Edit" onClick={(e) => handleEditClick(sale, e)} className="text-blue-500 hover:text-blue-700">
                           <Edit className="w-4 h-4" />
                        </button>
-                       <button onClick={(e) => handleDelete(sale._id, e)} className="text-red-500 hover:text-red-700">
+                       <button aria-label="Delete" onClick={(e) => handleDelete(sale._id, e)} className="text-red-500 hover:text-red-700">
                           <Trash2 className="w-4 h-4" />
                        </button>
                     </td>
@@ -153,15 +159,16 @@ export default function AdminSales() {
             </tbody>
           </table>
         </div>
+        <Pagination {...paging} />
       </div>
 
       {/* Add/Edit Order Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 max-h-full overflow-y-auto">
             <div className="flex justify-between items-center mb-6">
-              <h3 className="text-xl font-bold text-brown-900">{editingId ? 'Edit Order' : 'New Order'}</h3>
-              <button onClick={() => setShowModal(false)} className="text-gray-400 hover:text-gray-600">
+              <h3 className="text-xl font-bold text-brown-900">{editingId ? 'Edit Sale' : 'New Sale'}</h3>
+              <button aria-label="Close" onClick={() => setShowModal(false)} className="text-gray-400 hover:text-gray-600">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -196,7 +203,7 @@ export default function AdminSales() {
                 </select>
               </div>
               <button type="submit" className="w-full bg-terracotta-600 text-white font-bold py-3 rounded-lg hover:bg-terracotta-700 transition-colors mt-6">
-                {editingId ? 'Update Order' : 'Save Order'}
+                {editingId ? 'Update Sale' : 'Save Sale'}
               </button>
             </form>
           </div>

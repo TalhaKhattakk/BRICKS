@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
-import { ShoppingCart, Edit, Trash2, X, Eye, CheckCircle, Clock, Mail, Phone, MapPin, User, Package } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Edit, Trash2, X, Clock, Mail, Phone, MapPin, User, Package } from 'lucide-react';
 import { apiFetch } from '../../utils/api';
+import usePagination from '../../hooks/usePagination';
+import Pagination from '../../components/Pagination';
+import { formatCurrency, formatDate } from '../../utils/format';
 
 export default function AdminOrders() {
   const [orders, setOrders] = useState([]);
@@ -63,6 +67,8 @@ export default function AdminOrders() {
     }
   };
 
+  const paging = usePagination(orders);
+
   return (
     <div className="max-w-6xl mx-auto space-y-8">
       
@@ -93,7 +99,7 @@ export default function AdminOrders() {
               ) : orders.length === 0 ? (
                 <tr><td colSpan="7" className="px-6 py-4 text-center text-gray-500">No order requests found.</td></tr>
               ) : (
-                orders.map((order) => (
+                paging.visible.map((order) => (
                   <tr key={order._id} className="hover:bg-gray-50/50 transition-colors cursor-pointer group">
                     <td className="px-6 py-5">
                       <div className="flex flex-col">
@@ -103,17 +109,18 @@ export default function AdminOrders() {
                     </td>
                     <td className="px-6 py-5 font-semibold text-brown-900">{order.product}</td>
                     <td className="px-6 py-5 font-bold text-gray-600">{order.quantity}</td>
-                    <td className="px-6 py-5 font-black text-brown-900">Rs. {order.totalPrice?.toLocaleString() || '0'}</td>
+                    <td className="px-6 py-5 font-black text-brown-900">{order.totalPrice ? formatCurrency(order.totalPrice) : 'Not priced'}</td>
                     <td className="px-6 py-5">
                       <span className={`inline-block px-2.5 py-1 rounded text-[10px] font-black tracking-widest uppercase ${getStatusColor(order.status)}`}>
                         {order.status}
                       </span>
                     </td>
                     <td className="px-6 py-5 text-gray-400 text-xs font-medium">
-                      {new Date(order.createdAt).toLocaleDateString()}
+                      {formatDate(order.createdAt)}
                     </td>
                     <td className="px-6 py-5 text-right flex justify-end gap-3">
                        <button 
+                        aria-label="Edit"
                         onClick={() => {
                           setSelectedOrder(order);
                           setStatusUpdate({ status: order.status, totalPrice: order.totalPrice || 0 });
@@ -123,7 +130,7 @@ export default function AdminOrders() {
                       >
                           <Edit className="w-4 h-4" />
                        </button>
-                       <button onClick={(e) => handleDelete(order._id, e)} className="p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors">
+                       <button aria-label="Delete" onClick={(e) => handleDelete(order._id, e)} className="p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors">
                           <Trash2 className="w-4 h-4" />
                        </button>
                     </td>
@@ -133,6 +140,7 @@ export default function AdminOrders() {
             </tbody>
           </table>
         </div>
+        <Pagination {...paging} />
       </div>
 
       {/* View/Update Order Modal */}
@@ -141,13 +149,16 @@ export default function AdminOrders() {
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-4xl overflow-hidden"
+            className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-4xl overflow-hidden relative"
           >
-            <div className="flex h-[600px]">
+                <button aria-label="Close" onClick={() => setShowModal(false)} className="absolute top-6 right-6 p-2 z-10 text-gray-400 hover:text-gray-600 transition-colors">
+                  <X className="w-6 h-6" />
+                </button>
+            <div className="flex flex-col md:flex-row md:h-[680px] max-h-[85vh] overflow-y-auto">
               
               {/* Left Panel: Details */}
-              <div className="w-1/2 bg-gray-50/50 p-10 overflow-y-auto border-r border-gray-100">
-                <div className="flex justify-between items-center mb-8">
+              <div className="md:w-1/2 bg-gray-50/50 p-6 md:p-10 md:overflow-y-auto border-r border-gray-100">
+                <div className="flex justify-between items-center mb-8 pr-10 md:pr-0">
                   <h3 className="text-2xl font-black text-brown-900 tracking-tight">Order Details</h3>
                   <span className="text-[10px] font-bold bg-white px-3 py-1 rounded-full border border-gray-100 shadow-sm text-gray-400 uppercase tracking-widest">#{selectedOrder._id.slice(-6)}</span>
                 </div>
@@ -203,10 +214,7 @@ export default function AdminOrders() {
               </div>
 
               {/* Right Panel: Actions */}
-              <div className="w-1/2 p-10 flex flex-col relative">
-                <button onClick={() => setShowModal(false)} className="absolute top-6 right-6 p-2 text-gray-300 hover:text-gray-600 transition-colors">
-                  <X className="w-6 h-6" />
-                </button>
+              <div className="md:w-1/2 p-6 md:p-10 md:overflow-y-auto flex flex-col relative">
 
                 <div className="mt-12 flex-1">
                   <h3 className="text-xl font-bold text-brown-900 mb-8">Update Status & Pricing</h3>
@@ -215,7 +223,7 @@ export default function AdminOrders() {
                     <div>
                       <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3 ml-1">Current Lifecycle Status</label>
                       <div className="grid grid-cols-2 gap-3">
-                        {['Pending', 'Processing', 'Delivered', 'Quoted', 'Rejected'].map((status) => (
+                        {['Pending', 'Reviewed', 'Quoted', 'Processing', 'Delivered', 'Rejected'].map((status) => (
                           <button
                             key={status}
                             type="button"
@@ -238,7 +246,9 @@ export default function AdminOrders() {
                         <span className="absolute left-5 top-1/2 -translate-y-1/2 font-bold text-gray-400">Rs.</span>
                         <input 
                           type="number"
-                          value={statusUpdate.totalPrice}
+                          min="0"
+                          aria-label="Total order value"
+                          value={statusUpdate.totalPrice || ''}
                           onChange={e => setStatusUpdate({...statusUpdate, totalPrice: Number(e.target.value)})}
                           className="w-full pl-14 pr-6 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-terracotta-500/20 focus:bg-white outline-none transition-all font-black text-brown-900 text-xl"
                         />
@@ -257,7 +267,7 @@ export default function AdminOrders() {
                   <div className="flex gap-3">
                     <Clock className="w-5 h-5 text-yellow-600 shrink-0" />
                     <p className="text-xs text-yellow-700 leading-relaxed font-medium">
-                      Updating the status will reflect immediately in the customer's profile history. Price changes are also visible to the customer.
+                      The customer sees the status and price in their profile. Processing creates a sale, and Delivered records the income in Finance.
                     </p>
                   </div>
                 </div>

@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { User, Mail, Phone, Package, Clock, CheckCircle, ChevronRight, Edit, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { apiFetch } from '../utils/api';
+import { formatCurrency, formatDate } from '../utils/format';
+import PasswordForm from '../components/PasswordForm';
 import { useAuth } from '../context/AuthContext';
 
 export default function Profile() {
@@ -42,7 +45,7 @@ export default function Profile() {
     e.preventDefault();
     setUpdateLoading(true);
     try {
-      const updatedUser = await apiFetch('/auth/profile', {
+      const { user: updatedUser } = await apiFetch('/auth/profile', {
         method: 'PUT',
         body: JSON.stringify({
           name: profileData.name,
@@ -50,9 +53,8 @@ export default function Profile() {
         })
       });
       
-      updateUserInfo(updatedUser); 
+      updateUserInfo(updatedUser);
       setShowEditModal(false);
-      alert('Profile updated successfully!');
     } catch (error) {
       alert(error.message);
     } finally {
@@ -94,6 +96,7 @@ export default function Profile() {
               className="bg-white p-8 rounded-[2rem] shadow-xl border border-gray-100 text-center relative overflow-hidden"
             >
               <button 
+                aria-label="Edit profile"
                 onClick={() => setShowEditModal(true)}
                 className="absolute top-6 right-6 p-2 bg-gray-50 rounded-full text-gray-400 hover:text-terracotta-600 transition-colors"
               >
@@ -124,7 +127,12 @@ export default function Profile() {
                 <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
                 <span className="text-sm font-medium text-green-400 tracking-wide uppercase">Verified Member</span>
               </div>
-              <p className="text-gray-400 text-sm mb-6 leading-relaxed">Thank you for being a part of BrickFlow. Your account is active and verified.</p>
+              <p className="text-gray-400 text-sm mb-6 leading-relaxed">Thank you for being a part of BRICKS. Your account is active and verified.</p>
+            </div>
+
+            <div className="bg-white p-8 rounded-[2rem] shadow-xl border border-gray-100">
+              <h3 className="font-bold text-brown-900 mb-4">Password</h3>
+              <PasswordForm />
             </div>
           </div>
 
@@ -157,10 +165,10 @@ export default function Profile() {
                   </div>
                   <h3 className="text-xl font-bold text-brown-900 mb-2">No Orders Found</h3>
                   <p className="text-gray-500 mb-8 max-w-xs mx-auto text-sm">You haven't placed any orders yet. Once you place an order, it will appear here.</p>
-                  <a href="/products" className="inline-flex items-center gap-2 bg-terracotta-600 text-white px-8 py-3.5 rounded-xl font-bold hover:bg-terracotta-700 transition-all shadow-lg shadow-terracotta-600/20">
+                  <Link to="/products" className="inline-flex items-center gap-2 bg-terracotta-600 text-white px-8 py-3.5 rounded-xl font-bold hover:bg-terracotta-700 transition-all shadow-lg shadow-terracotta-600/20">
                     Explore Catalog
                     <ChevronRight className="w-4 h-4" />
-                  </a>
+                  </Link>
                 </div>
               ) : (
                 orders.map((order, idx) => (
@@ -179,10 +187,10 @@ export default function Profile() {
                         <div className="flex items-center gap-2 mb-1">
                           <span className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">ID: #{order._id.slice(-6).toUpperCase()}</span>
                           <span className="w-1 h-1 bg-gray-300 rounded-full"></span>
-                          <span className="text-[10px] font-bold text-gray-400 uppercase">{new Date(order.createdAt).toLocaleDateString()}</span>
+                          <span className="text-[10px] font-bold text-gray-400 uppercase">{formatDate(order.createdAt)}</span>
                         </div>
                         <h3 className="font-bold text-brown-900 text-lg leading-tight">{order.product}</h3>
-                        <p className="text-sm font-bold text-terracotta-600 mt-1">{order.quantity} Units</p>
+                        <p className="text-sm font-bold text-terracotta-600 mt-1">{order.quantity} bricks</p>
                       </div>
                     </div>
                     
@@ -191,7 +199,7 @@ export default function Profile() {
                         {order.status}
                       </span>
                       <p className="text-xl font-black text-brown-900 tracking-tighter">
-                        Rs. {order.totalPrice?.toLocaleString() || '0'}
+                        {order.totalPrice ? formatCurrency(order.totalPrice) : 'Awaiting price'}
                       </p>
                     </div>
                   </motion.div>
@@ -213,7 +221,7 @@ export default function Profile() {
           >
             <div className="flex justify-between items-center mb-8">
               <h3 className="text-2xl font-bold text-brown-900">Edit Profile</h3>
-              <button onClick={() => setShowEditModal(false)} className="text-gray-400 hover:text-gray-600">
+              <button aria-label="Close" onClick={() => setShowEditModal(false)} className="text-gray-400 hover:text-gray-600">
                 <X className="w-6 h-6" />
               </button>
             </div>

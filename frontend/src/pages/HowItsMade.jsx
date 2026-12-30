@@ -1,4 +1,4 @@
-import { HandMetal, Layers, Flame, CheckCircle2, Truck, Droplets, Thermometer, Box } from 'lucide-react';
+import { Pickaxe, Layers, Flame, CheckCircle2, Truck, Droplets, Thermometer, Box } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const stepVariants = {
@@ -20,43 +20,39 @@ export default function HowItsMade() {
       id: "01",
       title: "Raw Material Extraction",
       desc: "Our process begins at our dedicated quarries where high-quality clay and shale are carefully extracted. We test the mineral composition constantly to assure consistent strength and color profile.",
-      icon: HandMetal,
-      image: "https://images.unsplash.com/photo-1578328819058-b69f3a3b0f6b?q=80&w=800&auto=format&fit=crop"
+      icon: Pickaxe
     },
     {
       id: "02",
       title: "Crushing & Mixing",
       desc: "The raw clay is transported to the crushing plant where it is ground into a fine powder. Water is then added (pugmilling) to achieve the perfect plastic consistency required for molding.",
-      icon: Droplets,
-      image: "https://images.unsplash.com/photo-1617260838112-986c72eac92b?q=80&w=800&auto=format&fit=crop"
+      icon: Droplets
     },
     {
       id: "03",
       title: "Extrusion & Slicing",
       desc: "The wet clay mixture is forced through a die to create a continuous column of clay, which is then precision-sliced into individual bricks by automated wire cutters.",
       icon: Layers,
-      image: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?q=80&w=800&auto=format&fit=crop"
+      image: "/images/hero_factory.webp"
     },
     {
       id: "04",
       title: "Drying Chambers",
       desc: "To prevent cracking during firing, the wet 'green' bricks are placed in specialized drying chambers for 24-48 hours. Temperature and humidity are strictly controlled to remove excess moisture.",
-      icon: Thermometer,
-      image: "https://images.unsplash.com/photo-1621252179027-94459d278660?q=80&w=800&auto=format&fit=crop"
+      icon: Thermometer
     },
     {
       id: "05",
       title: "Kiln Firing",
       desc: "The dried bricks are loaded into continuous tunnel kilns where temperatures reach up to 1100°C (2000°F). This vitrification process permanently alters the chemical structure, giving the brick its legendary strength.",
-      icon: Flame,
-      image: "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?q=80&w=800&auto=format&fit=crop"
+      icon: Flame
     },
     {
       id: "06",
       title: "Quality Assurance & Dispatch",
       desc: "After a controlled cooling period, every batch undergoes rigorous compressive strength and dimensional checks. Passed bricks are then strapped, palletized, and prepared for dispatch to construction sites.",
       icon: CheckCircle2,
-      image: "https://images.unsplash.com/photo-1586528116311-ad8ed7c8263e?q=80&w=800&auto=format&fit=crop"
+      image: "/images/red_brick.webp"
     }
   ];
 
@@ -110,11 +106,18 @@ export default function HowItsMade() {
                 {/* Image Side */}
                 <div className="w-full md:w-1/2">
                   <div className="aspect-[4/3] rounded-[2rem] overflow-hidden shadow-xl border border-gray-100 group">
-                    <img 
-                      src={step.image} 
-                      alt={step.title} 
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
-                    />
+                    {step.image ? (
+                      <img 
+                        src={step.image} 
+                        alt={step.title} 
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-terracotta-600 to-terracotta-800 flex items-center justify-center">
+                        <Icon aria-hidden="true" strokeWidth={1} className="w-1/3 h-1/3 text-white/80 group-hover:scale-110 transition-transform duration-700" />
+                      </div>
+                    )}
                   </div>
                 </div>
 

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Phone, Mail, Clock, Hammer, Layers, Flame, CheckCircle2, Factory, HandMetal, Smile } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useAuth } from '../context/AuthContext';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -18,6 +19,7 @@ const staggerContainer = {
 };
 
 export default function Home() {
+  const { user } = useAuth();
   return (
     <div className="flex flex-col min-h-screen bg-gray-50">
       
@@ -34,7 +36,7 @@ export default function Home() {
             {/* Background Image with Overlay */}
             <div className="absolute inset-0">
               <img 
-                src="/images/hero_facade.png" 
+                src="/images/hero_facade.webp" 
                 alt="Modern Brick building facade" 
                 className="w-full h-full object-cover opacity-40 mix-blend-overlay"
               />
@@ -42,7 +44,7 @@ export default function Home() {
             </div>
             
             {/* Hero Content */}
-            <div className="relative z-10 px-8 md:px-16 lg:px-24 max-w-3xl">
+            <div className="relative z-10 px-8 pt-12 pb-24 md:px-16 lg:px-24 max-w-3xl">
               <motion.h1 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -78,6 +80,14 @@ export default function Home() {
                 >
                   Get a Quote
                 </Link>
+                {!user && (
+                  <Link 
+                    to="/login"
+                    className="border border-white/40 hover:bg-white/10 text-white px-8 py-3.5 rounded-sm font-bold transition-colors text-[15px]"
+                  >
+                    Try the Live Demo
+                  </Link>
+                )}
               </motion.div>
             </div>
           </motion.div>
@@ -147,19 +157,19 @@ export default function Home() {
                 title: 'Red Bricks',
                 desc: 'Classic durability for residential builds.',
                 tag: 'STANDARD',
-                img: '/images/red_brick.png'
+                img: '/images/red_brick.webp'
               },
               {
                 title: 'Clay Bricks',
                 desc: 'Eco-friendly traditional terracotta finish.',
                 tag: 'NATURAL',
-                img: '/images/clay_brick.png'
+                img: '/images/clay_brick.webp'
               },
               {
                 title: 'Fire Bricks',
                 desc: 'Specialized for high-temperature resistance.',
                 tag: 'REFRACTORY',
-                img: '/images/fire_brick.png'
+                img: '/images/fire_brick.webp'
               }
             ].map((product, idx) => (
               <motion.div variants={fadeUp} key={idx} className="group cursor-pointer">
@@ -257,7 +267,7 @@ export default function Home() {
                 </div>
                 <div>
                   <p className="text-[9px] text-gray-400 font-bold uppercase tracking-widest">Email Us</p>
-                  <p className="text-sm font-bold text-white tracking-wide">sales@bricks.com</p>
+                  <p className="text-sm font-bold text-white tracking-wide">sales@bricks.example</p>
                 </div>
               </div>
             </div>
