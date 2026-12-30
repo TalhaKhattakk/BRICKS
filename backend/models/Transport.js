@@ -1,10 +1,9 @@
-import mongoose from 'mongoose';
+import { defineModel } from './defineModel.js';
 
-const transportSchema = new mongoose.Schema({
+const Transport = defineModel('Transport', {
   truckId: {
     type: String,
-    required: true,
-    unique: true
+    required: true
   },
   driverName: {
     type: String,
@@ -24,7 +23,6 @@ const transportSchema = new mongoose.Schema({
     type: String,
     default: 'Idle'
   }
-}, { timestamps: true });
+}, { uniqueKey: 'truckId' });
 
-const Transport = mongoose.model('Transport', transportSchema);
 export default Transport;

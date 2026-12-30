@@ -2,9 +2,13 @@
   "name": "backend",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test \"tests/*.test.js\"",
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "make-admin": "node make_admin.js",
+    "seed": "node seed_products.js"
   },
   "keywords": [],
   "author": "",
@@ -12,11 +16,19 @@
   "type": "module",
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^17.3.1",
-    "express": "^5.2.1",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.3.3",
-    "nodemailer": "^8.0.4"
+    "mongoose": "^9.13.7",
+    "nodemailer": "^11.4.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "mongodb-memory-server-core": "^12.1.0",
+    "supertest": "^7.3.2"
   }
 }

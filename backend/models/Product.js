@@ -1,10 +1,9 @@
-import mongoose from 'mongoose';
+import { defineModel } from './defineModel.js';
 
-const productSchema = new mongoose.Schema({
+const Product = defineModel('Product', {
   productId: {
     type: String,
-    required: true,
-    unique: true
+    required: true
   },
   name: {
     type: String,
@@ -32,7 +31,6 @@ const productSchema = new mongoose.Schema({
     type: Map,
     of: String // Used to store key-value pairs for technical specs dynamically
   }
-}, { timestamps: true });
+}, { uniqueKey: 'productId' });
 
-const Product = mongoose.model('Product', productSchema);
 export default Product;

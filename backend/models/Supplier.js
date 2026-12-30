@@ -1,6 +1,6 @@
-import mongoose from 'mongoose';
+import { defineModel } from './defineModel.js';
 
-const supplierSchema = new mongoose.Schema({
+const Supplier = defineModel('Supplier', {
   vendorName: { type: String, required: true },
   supplierId: { type: String },
   companyName: { type: String, required: true },
@@ -30,7 +30,6 @@ const supplierSchema = new mongoose.Schema({
     enum: ['Daily', 'Weekly', 'Monthly', 'On Demand']
   },
   notes: { type: String }
-}, { timestamps: true });
+});
 
-const Supplier = mongoose.model('Supplier', supplierSchema);
 export default Supplier;

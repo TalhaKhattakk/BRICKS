@@ -1,55 +1,19 @@
-import Supplier from '../models/Supplier.js';
+import createCrud from '../utils/crud.js';
+import { supplierSchema } from '../utils/schemas.js';
 
-export const getSuppliers = async (req, res) => {
-  try {
-    const suppliers = await Supplier.find().sort({ createdAt: -1 });
-    res.json(suppliers);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
+const suppliers = createCrud({ model: 'Supplier', label: 'Supplier', schema: supplierSchema });
+
+export const getSuppliers = suppliers.list;
+export const updateSupplier = suppliers.update;
+export const deleteSupplier = suppliers.remove;
 
 export const createSupplier = async (req, res) => {
-  try {
-    // Optional: auto-generate supplierId if not provided
-    let { supplierId } = req.body;
-    if (!supplierId) {
-      const count = await Supplier.countDocuments();
-      supplierId = `S-${101 + count}`;
-    }
-
-    const supplier = new Supplier({
-      ...req.body,
-      supplierId
-    });
-
-    await supplier.save();
-    res.status(201).json(supplier);
-  } catch (error) {
-    res.status(400).json({ message: error.message });
+  const data = supplierSchema.parse(req.body);
+  if (!data.supplierId) {
+    // Continue from the highest number in use, so a deleted supplier's ID is never reissued to a duplicate
+    const existing = await req.store.Supplier.find();
+    const numbers = existing.map((s) => Number(/^S-(\d+)$/.exec(s.supplierId || '')?.[1])).filter(Boolean);
+    data.supplierId = `S-${Math.max(100, ...numbers) + 1}`;
   }
-};
-
-export const updateSupplier = async (req, res) => {
-  try {
-    const supplier = await Supplier.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
-    if (!supplier) {
-      return res.status(404).json({ message: 'Supplier not found' });
-    }
-    res.json(supplier);
-  } catch (error) {
-    res.status(400).json({ message: error.message });
-  }
-};
-
-export const deleteSupplier = async (req, res) => {
-  try {
-    const supplier = await Supplier.findByIdAndDelete(req.params.id);
-    if (!supplier) {
-      return res.status(404).json({ message: 'Supplier not found' });
-    }
-    res.json({ message: 'Supplier deleted successfully' });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  res.status(201).json(await req.store.Supplier.create(data));
 };

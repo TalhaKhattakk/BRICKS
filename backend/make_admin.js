@@ -1,13 +1,16 @@
+// Gives one verified account the admin role: npm run make-admin -- someone@example.com
 import mongoose from 'mongoose';
+import env from './config/env.js';
 import User from './models/User.js';
 
-mongoose.connect('mongodb://127.0.0.1:27017/bricks_auth')
-  .then(async () => {
-    const res = await User.updateMany({}, { $set: { role: 'admin' } });
-    console.log(`Successfully upgraded ${res.modifiedCount} accounts to Admin role!`);
-    process.exit(0);
-  })
-  .catch(err => {
-    console.error(err);
-    process.exit(1);
-  });
+const email = process.argv[2]?.trim().toLowerCase();
+if (!email) {
+  console.error('Usage: npm run make-admin -- <email>');
+  process.exit(1);
+}
+
+await mongoose.connect(env.mongoUri);
+const user = await User.findOneAndUpdate({ email, isVerified: true }, { $set: { role: 'admin' } });
+console.log(user ? `${email} is now an admin.` : `No verified account found for ${email}.`);
+await mongoose.disconnect();
+process.exit(user ? 0 : 1);

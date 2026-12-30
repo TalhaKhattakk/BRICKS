@@ -1,34 +1,50 @@
-import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import DemoSession from '../models/DemoSession.js';
+import env from '../config/env.js';
+import { readSession } from '../utils/session.js';
+import { liveStore, demoStore } from '../services/store.js';
+import { demoUser } from '../demo/demoUsers.js';
 
-export const protect = async (req, res, next) => {
-  let token;
+// Works out who is calling and which data they may touch.
+// Real users get the live store; demo visitors only ever get their own sandbox.
+export const identify = async (req, res, next) => {
+  req.user = null;
+  req.store = liveStore;
 
-  if (
-    req.headers.authorization &&
-    req.headers.authorization.startsWith('Bearer')
-  ) {
-    try {
-      token = req.headers.authorization.split(' ')[1];
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-      req.user = await User.findById(decoded.id).select('-password');
-      next();
-    } catch (error) {
-      console.error(error);
-      res.status(401).json({ message: 'Not authorized, token failed' });
+  const claims = readSession(req);
+  if (claims?.kind === 'user') {
+    const user = await User.findById(claims.id).select('-password');
+    if (user && (user.tokenVersion || 0) === claims.version) {
+      req.user = user;
+      req.remember = Boolean(claims.remember);
+    }
+  } else if (claims?.kind === 'demo') {
+    const session = env.demo.enabled && await DemoSession.findById(claims.id);
+    if (session && session.expiresAt > new Date()) {
+      req.demoSession = session;
+      req.user = demoUser(claims.role, session);
+      req.store = demoStore(session._id, session.expiresAt);
+    } else {
+      // Never let someone who believes they are in the demo write to real data
+      req.demoExpired = true;
     }
   }
+  next();
+};
 
-  if (!token) {
-    res.status(401).json({ message: 'Not authorized, no token' });
+export const blockExpiredDemo = (req, res, next) => {
+  if (req.demoExpired && req.method !== 'GET') {
+    return res.status(401).json({ message: 'Your demo session has expired. Please start it again.' });
   }
+  next();
+};
+
+export const protect = (req, res, next) => {
+  if (!req.user) return res.status(401).json({ message: 'Please sign in to continue' });
+  next();
 };
 
 export const admin = (req, res, next) => {
-  if (req.user && req.user.role === 'admin') {
-    next();
-  } else {
-    res.status(403).json({ message: 'Not authorized as an admin' });
-  }
+  if (req.user?.role !== 'admin') return res.status(403).json({ message: 'Not authorized as an admin' });
+  next();
 };

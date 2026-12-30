@@ -18,8 +18,23 @@ const userSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  // Only SHA-256 hashes of emailed tokens are stored
   verificationToken: {
     type: String,
+  },
+  verificationExpires: {
+    type: Date,
+  },
+  resetToken: {
+    type: String,
+  },
+  resetExpires: {
+    type: Date,
+  },
+  // Raised when the password changes, which signs out every existing session
+  tokenVersion: {
+    type: Number,
+    default: 0,
   },
   name: {
     type: String,

@@ -1,10 +1,9 @@
-import mongoose from 'mongoose';
+import { defineModel } from './defineModel.js';
 
-const financeSchema = new mongoose.Schema({
+const Finance = defineModel('Finance', {
   transactionId: {
     type: String,
-    required: true,
-    unique: true
+    required: true
   },
   date: {
     type: String,
@@ -24,7 +23,6 @@ const financeSchema = new mongoose.Schema({
     required: true,
     min: [0.01, 'Amount must be greater than 0']
   }
-}, { timestamps: true });
+}, { uniqueKey: 'transactionId' });
 
-const Finance = mongoose.model('Finance', financeSchema);
 export default Finance;

@@ -1,14 +1,13 @@
-import mongoose from 'mongoose';
+import { defineModel } from './defineModel.js';
 
-const productionSchema = new mongoose.Schema({
+const Production = defineModel('Production', {
   date: {
     type: String,
     required: true
   },
   batchId: {
     type: String,
-    required: true,
-    unique: true
+    required: true
   },
   rawMaterial: {
     type: Number,
@@ -38,9 +37,8 @@ const productionSchema = new mongoose.Schema({
   status: {
     type: String,
     required: true,
-    enum: ['FIRING', 'COMPLETED', 'MIXING', 'SHAPING', 'DRYING', 'READY']
+    enum: ['FIRING', 'COMPLETED', 'MIXING', 'SHAPING', 'DRYING', 'QC INSPECTION', 'READY']
   }
-}, { timestamps: true });
+}, { uniqueKey: 'batchId' });
 
-const Production = mongoose.model('Production', productionSchema);
 export default Production;

@@ -1,10 +1,9 @@
-import mongoose from 'mongoose';
+import { defineModel } from './defineModel.js';
 
-const workerSchema = new mongoose.Schema({
+const Worker = defineModel('Worker', {
   workerId: {
     type: String,
-    required: true,
-    unique: true
+    required: true
   },
   name: {
     type: String,
@@ -34,7 +33,6 @@ const workerSchema = new mongoose.Schema({
     required: true,
     default: '₨ 0'
   }
-}, { timestamps: true });
+}, { uniqueKey: 'workerId' });
 
-const Worker = mongoose.model('Worker', workerSchema);
 export default Worker;

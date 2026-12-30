@@ -1,10 +1,9 @@
-import mongoose from 'mongoose';
+import { defineModel } from './defineModel.js';
 
-const saleSchema = new mongoose.Schema({
+const Sale = defineModel('Sale', {
   orderId: {
     type: String,
-    required: true,
-    unique: true
+    required: true
   },
   customer: {
     type: String,
@@ -26,7 +25,6 @@ const saleSchema = new mongoose.Schema({
     default: 'Pending',
     enum: ['Pending', 'In Production', 'Dispatched', 'Delivered', 'Cancelled']
   }
-}, { timestamps: true });
+}, { uniqueKey: 'orderId' });
 
-const Sale = mongoose.model('Sale', saleSchema);
 export default Sale;

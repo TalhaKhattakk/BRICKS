@@ -1,17 +1,25 @@
 import express from 'express';
-import { signup, login, verifyEmail, getProfile, updateProfile } from '../controllers/authController.js';
+import {
+  signup, login, logout, verifyEmail, forgotPassword, resetPassword, getSession, updateProfile,
+} from '../controllers/authController.js';
+import { startDemo, resetDemo } from '../controllers/demoController.js';
 import { protect } from '../middleware/authMiddleware.js';
 
-const router = express.Router();
+const authRoutes = (limits) => {
+  const router = express.Router();
 
+  router.get('/session', getSession);
+  router.post('/signup', limits.email, signup);
+  router.post('/verify', limits.token, verifyEmail);
+  router.post('/login', limits.login, login);
+  router.post('/logout', logout);
+  router.post('/forgot-password', limits.email, forgotPassword);
+  router.post('/reset-password', limits.token, resetPassword);
+  router.put('/profile', protect, limits.token, updateProfile);
 
-router.post('/signup', signup);
-router.post('/login', login);
-router.get('/verify/:token', verifyEmail);
+  router.post('/demo', limits.demo, limits.newDemo, startDemo);
+  router.post('/demo/reset', limits.demo, resetDemo);
+  return router;
+};
 
-router.route('/profile')
-  .get(protect, getProfile)
-  .put(protect, updateProfile);
-
-
-export default router;
+export default authRoutes;

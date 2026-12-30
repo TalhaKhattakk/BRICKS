@@ -1,6 +1,6 @@
-import mongoose from 'mongoose';
+import { defineModel } from './defineModel.js';
 
-const contactMessageSchema = new mongoose.Schema({
+const ContactMessage = defineModel('ContactMessage', {
   firstName: {
     type: String,
     required: true
@@ -26,7 +26,6 @@ const contactMessageSchema = new mongoose.Schema({
     default: 'New',
     enum: ['New', 'Read', 'Replied']
   }
-}, { timestamps: true });
+});
 
-const ContactMessage = mongoose.model('ContactMessage', contactMessageSchema);
 export default ContactMessage;
