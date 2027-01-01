@@ -2,11 +2,13 @@
 
 A full-stack system for running a brick factory: customers request quotes online, and staff manage orders, production, stock, deliveries, finance and people from one dashboard.
 
+**Live demo: [bricks-talha.vercel.app](https://bricks-talha.vercel.app/login)**
+
 > A portfolio project. The company, people and figures are fictional.
 
 ## Try it without an account
 
-Open the login page and choose **Explore as Admin** or **Explore as Customer**. Each visitor gets a private copy of realistic sample data that can be changed freely and is deleted after two hours, or as soon as they leave the demo.
+Open the [login page](https://bricks-talha.vercel.app/login) and choose **Explore as Admin** or **Explore as Customer**. Each visitor gets a private copy of realistic sample data that can be changed freely and is deleted after two hours, or as soon as they leave the demo.
 
 A good first tour: place an order as the customer, switch to the admin, set a price and mark it *Delivered*. The sale, the income in Finance, the stock level and the customer's order history all update.
 
