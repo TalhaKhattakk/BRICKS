@@ -73,6 +73,14 @@ The first run downloads a temporary MongoDB. GitHub Actions runs the same checks
 
 ## Put it online
 
+### Vercel
+
+Import the repository and keep the root directory as it is; [vercel.json](vercel.json) does the rest. Vercel serves the built pages, and the API runs as one function. Connect a MongoDB Atlas database, which provides `MONGODB_URI`, and set `JWT_SECRET`. The starting products are added to an empty database automatically.
+
+Add `EMAIL_USER` and `EMAIL_PASS` to send real emails.
+
+### Any Node.js server
+
 One server hosts both the pages and the API:
 
 | Setting | Value |

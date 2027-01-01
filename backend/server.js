@@ -1,12 +1,9 @@
-import mongoose from 'mongoose';
 import env from './config/env.js';
 import createApp from './app.js';
+import { connectDatabase } from './services/database.js';
 
 const start = async () => {
-  await mongoose.connect(env.mongoUri);
-  if (env.demo.enabled && mongoose.connection.name === env.demo.dbName) {
-    throw new Error('DEMO_DB_NAME must be different from the main database.');
-  }
+  await connectDatabase();
   createApp().listen(env.port, () => console.log(`Server running on port ${env.port}`));
 };
 

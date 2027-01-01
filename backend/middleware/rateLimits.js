@@ -1,14 +1,16 @@
 import crypto from 'node:crypto';
 import { rateLimit } from 'express-rate-limit';
+import DatabaseRateLimitStore from '../services/rateLimitStore.js';
 
 const MINUTE = 60 * 1000;
 
-const limiter = (limit, minutes, extra = {}) => rateLimit({
+const limiter = (name, limit, minutes, extra = {}) => rateLimit({
   windowMs: minutes * MINUTE,
   limit,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { message: 'Too many requests. Please wait a few minutes and try again.' },
+  store: new DatabaseRateLimitStore(name),
   ...extra,
 });
 
@@ -17,17 +19,18 @@ const byEmail = (req) => crypto.createHash('sha256')
   .update(String(req.body?.email ?? '').trim().toLowerCase()).digest('hex');
 
 const createRateLimits = () => ({
-  api: limiter(1000, 15),
+  // A coarse guard on every request, so it is counted in memory to spare the database
+  api: limiter('api', 1000, 15, { store: undefined }),
   login: [
-    limiter(10, 15, { skipSuccessfulRequests: true }),
-    limiter(30, 15, { skipSuccessfulRequests: true, keyGenerator: byEmail }),
+    limiter('login-ip', 10, 15, { skipSuccessfulRequests: true }),
+    limiter('login-email', 30, 15, { skipSuccessfulRequests: true, keyGenerator: byEmail }),
   ],
-  email: [limiter(5, 60), limiter(5, 60, { keyGenerator: byEmail })],
-  token: limiter(20, 15),
-  form: limiter(10, 60),
-  demo: limiter(30, 15),
+  email: [limiter('email-ip', 5, 60), limiter('email-address', 5, 60, { keyGenerator: byEmail })],
+  token: limiter('token', 20, 15),
+  form: limiter('form', 10, 60),
+  demo: limiter('demo', 30, 15),
   // New sandboxes only; switching role or resetting reuses the visitor's own
-  newDemo: limiter(10, 60, { skip: (req) => Boolean(req.demoSession) }),
+  newDemo: limiter('new-demo', 10, 60, { skip: (req) => Boolean(req.demoSession) }),
 });
 
 export default createRateLimits;

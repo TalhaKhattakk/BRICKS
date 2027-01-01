@@ -22,9 +22,10 @@ export const startTestApp = async ({ rateLimited = false } = {}) => {
   const { default: User } = await import('../models/User.js');
   const { liveModels, demoModels } = await import('../models/index.js');
   const { default: DemoSession } = await import('../models/DemoSession.js');
+  const { default: RateLimit } = await import('../models/RateLimit.js');
 
   await mongoose.connect(mongo.getUri('bricks_test'));
-  await Promise.all([User, DemoSession, ...Object.values(liveModels), ...Object.values(demoModels)].map((m) => m.init()));
+  await Promise.all([User, DemoSession, RateLimit, ...Object.values(liveModels), ...Object.values(demoModels)].map((m) => m.init()));
 
   const app = createApp(rateLimited ? undefined : unlimited);
   const visitor = () => request.agent(app);

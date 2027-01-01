@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
+import { inBackground } from '../utils/background.js';
 import HttpError from '../utils/httpError.js';
 import { sendVerificationEmail, sendPasswordResetEmail } from '../utils/email.js';
 import { deleteDemoSession } from '../services/demoService.js';
@@ -37,7 +38,7 @@ export const signup = async (req, res) => {
     const user = existing || new User({ email });
     user.set({ password, verificationToken: hash(token), verificationExpires: new Date(Date.now() + 24 * HOUR) });
     await user.save();
-    sendVerificationEmail(email, token);
+    inBackground(() => sendVerificationEmail(email, token));
   } else {
     await bcrypt.hash(password, 10); // the same work, so timing doesn't give it away either
   }
@@ -83,15 +84,15 @@ export const logout = async (req, res) => {
 export const forgotPassword = async (req, res) => {
   const { email } = emailSchema.parse(req.body);
   const user = await User.findOne({ email, isVerified: true });
-  res.json({ message: RESET_REPLY }); // before the extra work, so timing doesn't reveal an account
-  if (!user) return;
-  try {
-    const token = newToken();
-    await User.updateOne({ _id: user._id }, { resetToken: hash(token), resetExpires: new Date(Date.now() + HOUR) });
-    await sendPasswordResetEmail(email, token);
-  } catch (error) {
-    console.error('Could not create a reset link:', error.message);
+  if (user) {
+    // In the background, so the time the reply takes doesn't reveal an account
+    inBackground(async () => {
+      const token = newToken();
+      await User.updateOne({ _id: user._id }, { resetToken: hash(token), resetExpires: new Date(Date.now() + HOUR) });
+      await sendPasswordResetEmail(email, token);
+    });
   }
+  res.json({ message: RESET_REPLY });
 };
 
 export const resetPassword = async (req, res) => {
